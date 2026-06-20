@@ -1,8 +1,12 @@
 package controller;
 
 import model.AppState;
+import model.NewsItem;
+import model.User;
 import service.UserService;
 import view.ConsoleView;
+
+import java.util.List;
 
 /**
  * کنترلر منوی اخبار.
@@ -21,8 +25,26 @@ public class NewsController {
     }
 
     /** دستور "menu news show-unread" - اخبار خوانده‌نشده را نمایش می‌دهد و mark می‌کند */
-    public void showUnread() { }
+    public void showUnread() {
+        User currentUser = appState.getCurrentUser();
+        String unreadMessage = userService.getAndMarkUnreadNews(currentUser);
+
+        if (unreadMessage == null){
+            view.printInfo("No unread news");
+            return;
+        }
+        view.printInfo(unreadMessage);
+    }
 
     /** دستور "menu news show-all" - تمام اخبار کاربر را نمایش می‌دهد */
-    public void showAll() { }
+    public void showAll() {
+        User currentUser = appState.getCurrentUser();
+        List<NewsItem> news = currentUser.getNews();
+
+        if (news.isEmpty() || news == null){
+            view.printInfo("No news available");
+            return;
+        }
+
+    }
 }

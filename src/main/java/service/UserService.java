@@ -1,9 +1,15 @@
 package service;
 
+import model.NewsItem;
 import model.User;
 import model.enums.PlantType;
 import model.enums.ZombieType;
 import repository.UserRepository;
+
+import javax.print.DocFlavor;
+import java.awt.*;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * سرویس مدیریت پروفایل کاربر.
@@ -119,14 +125,43 @@ public class UserService {
      * @param user کاربر
      * @param message متن خبر
      */
-    public void addNews(User user, String message) { }
+    public void addNews(User user, String message) {
+        if (user == null || message == null || message.trim().isEmpty()) return;
+
+        if (user.getNews() == null){
+            user.setNews(new ArrayList<>());
+        }
+
+        NewsItem item = new NewsItem(message, System.currentTimeMillis());
+        user.getNews().add(item);
+        userRepository.save(user);
+    }
 
     /**
      * اخبار خوانده‌نشده را برمی‌گرداند و به عنوان خوانده علامت‌گذاری می‌کند.
      * @param user کاربر
      * @return متن اخبار
      */
-    public String getAndMarkUnreadNews(User user) { return null; }
+    public String getAndMarkUnreadNews(User user) {
+        if (user == null) return null;
+        List<NewsItem> allNews = user.getNews();
+        if (allNews.isEmpty() || allNews == null) return null;
+
+        StringBuilder sb = new StringBuilder();
+        boolean hasUnread = false;
+
+        for (NewsItem item : allNews){
+            if (!item.isRead()){
+                if (hasUnread) sb.append("\n");
+                sb.append(item.getMessage());
+                item.setRead(true);
+                hasUnread = true;
+            }
+        }
+        userRepository.save(user);
+        if (!hasUnread) return null;
+        return sb.toString();
+    }
 
     /**
      * seed packet یک گیاه را افزایش می‌دهد.
