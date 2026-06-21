@@ -159,7 +159,16 @@ public class UserService {
      * @param user کاربر
      * @param amount مقدار
      */
-    public void deductGems(User user, int amount) { }
+    public void deductGems(User user, int amount) {
+        if (user == null) {
+            throw new RuntimeException("No user is logged in.");
+        }
+        if (user.getGems() < amount) {
+            throw new RuntimeException("Not enough gems.");
+        }
+        user.setGems(user.getGems() - amount);
+        userRepository.save(user);
+    }
 
     /**
      * یک گلدان اضافه می‌کند (خرید از فروشگاه).
